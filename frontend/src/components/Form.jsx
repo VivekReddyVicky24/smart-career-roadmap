@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Navbar from './Navbar';
 
 export default function Form({ onGenerate }) {
   const [currentStep, setCurrentStep] = useState(1);
@@ -17,32 +18,26 @@ export default function Form({ onGenerate }) {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const steps = [
-    { number: 1, title: 'Education', icon: 'bi-mortarboard-fill' },
-    { number: 2, title: 'Skills', icon: 'bi-code-slash' },
-    { number: 3, title: 'Companies', icon: 'bi-building' },
-    { number: 4, title: 'Interests', icon: 'bi-heart-fill' },
-    { number: 5, title: 'Duration', icon: 'bi-clock-fill' }
-  ];
+  const steps = ['Education', 'Skills', 'Companies', 'Interests', 'Duration'];
 
   const educationOptions = [
-    '1st Year BTech', '2nd Year BTech', '3rd Year BTech', '4th Year BTech',
-    'Final Year MCA', 'Recent Graduate'
+    '1st Year BTech','2nd Year BTech','3rd Year BTech',
+    '4th Year BTech','Final Year MCA','Recent Graduate'
   ];
 
   const skillOptions = [
-    'JavaScript', 'React', 'Python', 'Java', 'Node.js', 
-    'SQL', 'Git', 'HTML/CSS', 'TypeScript', 'MongoDB', 'C++', 'AWS'
+    'JavaScript','React','Python','Java','Node.js',
+    'SQL','Git','HTML/CSS','TypeScript','MongoDB','C++','AWS'
   ];
 
   const companyOptions = [
-    'Infosys', 'TCS', 'Wipro', 'Accenture', 'Cognizant',
-    'HCL', 'Tech Mahindra', 'Capgemini', 'IBM', 'Microsoft', 'Google', 'Amazon'
+    'Infosys','TCS','Wipro','Accenture','Cognizant',
+    'HCL','Tech Mahindra','Capgemini','IBM','Microsoft','Google','Amazon'
   ];
 
   const interestOptions = [
-    'Web Development', 'Mobile Apps', 'Data Science', 'Machine Learning',
-    'Cloud Computing', 'DevOps', 'Cybersecurity', 'Backend Development'
+    'Web Development','Mobile Apps','Data Science','Machine Learning',
+    'Cloud Computing','DevOps','Cybersecurity','Backend Development'
   ];
 
   const weeksOptions = [
@@ -52,390 +47,238 @@ export default function Form({ onGenerate }) {
     { value: '8', label: '8 Weeks' }
   ];
 
-  const handleEducationSelect = (option) => {
-    setFormData({ ...formData, education: option });
-  };
-
   const toggleSelection = (category, item) => {
     const current = formData[category];
-    if (current.includes(item)) {
-      setFormData({ ...formData, [category]: current.filter(i => i !== item) });
-    } else {
-      setFormData({ ...formData, [category]: [...current, item] });
-    }
+    setFormData({
+      ...formData,
+      [category]: current.includes(item)
+        ? current.filter(i => i !== item)
+        : [...current, item]
+    });
   };
 
   const addCustomItem = (category) => {
-    if (customInput.trim()) {
-      const customCategory = `custom${category.charAt(0).toUpperCase() + category.slice(1)}`;
-      setFormData({
-        ...formData,
-        [customCategory]: [...formData[customCategory], customInput.trim()]
-      });
-      setCustomInput('');
-    }
-  };
-
-  const handleWeeksChange = (value) => {
-    setFormData({ ...formData, weeks: value });
-  };
-
-  const handleNext = () => {
-    if (currentStep === 1 && !formData.education) {
-      alert('Please select your education level');
-      return;
-    }
-    if (currentStep < 5) setCurrentStep(currentStep + 1);
-  };
-
-  const handleBack = () => {
-    if (currentStep > 1) setCurrentStep(currentStep - 1);
+    if (!customInput.trim()) return;
+    const customCategory = `custom${category.charAt(0).toUpperCase() + category.slice(1)}`;
+    setFormData({
+      ...formData,
+      [customCategory]: [...formData[customCategory], customInput.trim()]
+    });
+    setCustomInput('');
   };
 
   const handleGenerate = async () => {
     setLoading(true);
     try {
-      // Prepare data in the format your API expects
       const userData = {
         year: formData.education,
         skills: [...formData.skills, ...formData.customSkills],
         companies: [...formData.companies, ...formData.customCompanies],
         interests: [...formData.interests, ...formData.customInterests],
-        weeks: parseInt(formData.weeks) || 4
+        weeks: parseInt(formData.weeks)
       };
-      
       const id = await onGenerate(userData);
       navigate(`/dashboard/${id}`);
-    } catch (error) {
-      alert('Error generating roadmap');
-      console.error(error);
+    } catch {
+      alert('Failed to generate roadmap');
     }
     setLoading(false);
   };
 
-  const allSelected = (category) => {
-    const customCategory = `custom${category.charAt(0).toUpperCase() + category.slice(1)}`;
-    return [...formData[category], ...formData[customCategory]];
-  };
-
   return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-lg-10 col-xl-8">
-          {/* Stepper */}
-          <div className="d-flex align-items-center justify-content-center mb-5 pb-4 position-relative">
-            {steps.map((step, index) => {
-              const isActive = currentStep === step.number;
-              const isCompleted = currentStep > step.number;
-              const isFuture = currentStep < step.number;
-              
-              return (
-                <div key={step.number} className="d-flex align-items-center flex-column position-relative">
-                  <div 
-                    className={`rounded-circle d-flex align-items-center justify-content-center mb-2 transition-all ${
-                      isCompleted ? 'bg-success text-white shadow' : 
-                      isActive ? 'bg-primary text-white shadow' : 
-                      'bg-light border border-secondary-subtle'
-                    }`}
-                    style={{ width: '50px', height: '50px', fontSize: '1.1rem' }}
-                  >
-                    {isCompleted ? (
-                      <i className={`bi ${step.icon}`} />
-                    ) : (
-                      <span>{step.number}</span>
-                    )}
-                  </div>
-                  {index < steps.length - 1 && (
-                    <div 
-                      className={`position-absolute top-50 end-0 translate-middle-y ${
-                        isCompleted || isActive ? 'bg-primary' : 'bg-light border-end border-secondary-subtle'
-                      }`}
-                      style={{ width: '60px', height: '2px', zIndex: -1 }}
-                    />
-                  )}
-                  <small className="text-muted mt-1 fw-medium">{step.title}</small>
-                </div>
-              );
-            })}
-          </div>
+    <>
+      <Navbar />
 
-          {/* Step Progress Text */}
-          <div className="text-center mb-5">
-            <h6 className="text-muted">Step {currentStep} of 5</h6>
-            <h2 className="fw-bold text-dark mb-1">{steps[currentStep - 1].title}</h2>
-          </div>
+      <div
+        style={{
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #f5f7fa, #e2ebf0)',
+          paddingTop: '60px'
+        }}
+      >
+        <div className="container">
+          <h2 className="text-center fw-bold mb-2">Create Your Career Roadmap 🚀</h2>
+          <p className="text-center text-muted mb-5">
+            Answer a few questions and get a personalized roadmap
+          </p>
 
-          {/* Form Card */}
-          <div className="card shadow-lg border-0 rounded-4 p-5">
-            
-            {/* Step 1: Education */}
-            {currentStep === 1 && (
-              <div>
-                <p className="text-center text-muted mb-5 fs-6">This helps us tailor the roadmap to your timeline</p>
-                <div className="row g-4">
-                  {educationOptions.map((option) => (
-                    <div key={option} className="col-md-6 col-lg-4">
-                      <button
-                        type="button"
-                        onClick={() => handleEducationSelect(option)}
-                        className={`btn w-100 py-3 rounded-3 border-2 transition-all ${
-                          formData.education === option 
-                            ? 'btn-primary shadow-lg' 
-                            : 'btn-outline-primary hover-shadow'
-                        }`}
-                      >
-                        {option}
-                      </button>
-                    </div>
-                  ))}
-                </div>
+          {/* STEPPER */}
+          <div className="d-flex justify-content-center mb-4 gap-3">
+            {steps.map((s, i) => (
+              <div
+                key={i}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '20px',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  background: currentStep === i + 1 ? '#2563eb' : '#e5e7eb',
+                  color: currentStep === i + 1 ? '#fff' : '#555'
+                }}
+              >
+                {i + 1}. {s}
               </div>
-            )}
+            ))}
+          </div>
 
-            {/* Step 2: Skills */}
-            {currentStep === 2 && (
-              <div>
-                <p className="text-center text-muted mb-5 fs-6">Select all that apply or add your own</p>
-                <div className="mb-5">
-                  <div className="d-flex flex-wrap gap-2 justify-content-center mb-4">
-                    {skillOptions.map((skill) => (
+          {/* CARD */}
+          <div
+            className="card border-0 shadow-lg mx-auto"
+            style={{ maxWidth: '900px', borderRadius: '18px' }}
+          >
+            <div className="card-body p-5">
+
+              {/* STEP 1 */}
+              {currentStep === 1 && (
+                <>
+                  <h4 className="mb-4">🎓 Select Education Level</h4>
+                  <div className="row g-3">
+                    {educationOptions.map(opt => (
+                      <div key={opt} className="col-md-4">
+                        <button
+                          className={`btn w-100 py-3 ${
+                            formData.education === opt
+                              ? 'btn-primary shadow'
+                              : 'btn-outline-primary'
+                          }`}
+                          onClick={() => setFormData({ ...formData, education: opt })}
+                        >
+                          {opt}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {/* STEP 2 */}
+              {currentStep === 2 && (
+                <>
+                  <h4 className="mb-3">🛠 Choose Skills</h4>
+                  <div className="d-flex flex-wrap gap-2 mb-3">
+                    {skillOptions.map(skill => (
                       <button
                         key={skill}
-                        type="button"
-                        onClick={() => toggleSelection('skills', skill)}
-                        className={`btn btn-outline-primary px-3 py-2 rounded-pill fw-medium transition-all ${
-                          formData.skills.includes(skill) ? 'btn-primary text-white shadow-sm' : ''
+                        className={`btn btn-sm ${
+                          formData.skills.includes(skill)
+                            ? 'btn-primary shadow'
+                            : 'btn-outline-primary'
                         }`}
+                        onClick={() => toggleSelection('skills', skill)}
                       >
                         {skill}
                       </button>
                     ))}
                   </div>
-                  
-                  {/* Custom Input */}
-                  <div className="input-group">
-                    <input
-                      type="text"
-                      value={customInput}
-                      onChange={(e) => setCustomInput(e.target.value)}
-                      onKeyPress={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          addCustomItem('skills');
-                        }
-                      }}
-                      placeholder="Add custom skill (press Enter)"
-                      className="form-control form-control-lg rounded-end-0 border-end-0"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => addCustomItem('skills')}
-                      className="btn btn-outline-primary px-4 rounded-start-0"
-                    >
-                      Add
-                    </button>
-                  </div>
+                  <input
+                    className="form-control"
+                    placeholder="Add custom skill & press Enter"
+                    value={customInput}
+                    onChange={e => setCustomInput(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && addCustomItem('skills')}
+                  />
+                </>
+              )}
 
-                  {/* Selected Items */}
-                  {allSelected('skills').length > 0 && (
-                    <div className="mt-4 p-3 bg-light rounded-3">
-                      <small className="text-muted mb-2 d-block">Selected skills:</small>
-                      <div className="d-flex flex-wrap gap-1">
-                        {allSelected('skills').map((skill, idx) => (
-                          <span key={idx} className="badge bg-primary">
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Step 3: Companies */}
-            {currentStep === 3 && (
-              <div>
-                <p className="text-center text-muted mb-5 fs-6">We'll focus on skills these companies look for</p>
-                <div className="mb-5">
-                  <div className="d-flex flex-wrap gap-2 justify-content-center mb-4">
-                    {companyOptions.map((company) => (
+              {/* STEP 3 */}
+              {currentStep === 3 && (
+                <>
+                  <h4 className="mb-3">🏢 Target Companies</h4>
+                  <div className="d-flex flex-wrap gap-2 mb-3">
+                    {companyOptions.map(company => (
                       <button
                         key={company}
-                        type="button"
-                        onClick={() => toggleSelection('companies', company)}
-                        className={`btn btn-outline-primary px-3 py-2 rounded-pill fw-medium transition-all ${
-                          formData.companies.includes(company) ? 'btn-primary text-white shadow-sm' : ''
+                        className={`btn btn-sm ${
+                          formData.companies.includes(company)
+                            ? 'btn-primary shadow'
+                            : 'btn-outline-primary'
                         }`}
+                        onClick={() => toggleSelection('companies', company)}
                       >
                         {company}
                       </button>
                     ))}
                   </div>
-                  
-                  {/* Custom Input */}
-                  <div className="input-group">
-                    <input
-                      type="text"
-                      value={customInput}
-                      onChange={(e) => setCustomInput(e.target.value)}
-                      onKeyPress={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          addCustomItem('companies');
-                        }
-                      }}
-                      placeholder="Add custom company (press Enter)"
-                      className="form-control form-control-lg rounded-end-0 border-end-0"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => addCustomItem('companies')}
-                      className="btn btn-outline-primary px-4 rounded-start-0"
-                    >
-                      Add
-                    </button>
-                  </div>
+                </>
+              )}
 
-                  {/* Selected Items */}
-                  {allSelected('companies').length > 0 && (
-                    <div className="mt-4 p-3 bg-light rounded-3">
-                      <small className="text-muted mb-2 d-block">Target companies:</small>
-                      <div className="d-flex flex-wrap gap-1">
-                        {allSelected('companies').map((company, idx) => (
-                          <span key={idx} className="badge bg-primary">
-                            {company}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Step 4: Interests */}
-            {currentStep === 4 && (
-              <div>
-                <p className="text-center text-muted mb-5 fs-6">Help us personalize your learning path</p>
-                <div className="mb-5">
-                  <div className="d-flex flex-wrap gap-2 justify-content-center mb-4">
-                    {interestOptions.map((interest) => (
+              {/* STEP 4 */}
+              {currentStep === 4 && (
+                <>
+                  <h4 className="mb-3">❤️ Interests</h4>
+                  <div className="d-flex flex-wrap gap-2">
+                    {interestOptions.map(interest => (
                       <button
                         key={interest}
-                        type="button"
-                        onClick={() => toggleSelection('interests', interest)}
-                        className={`btn btn-outline-primary px-3 py-2 rounded-pill fw-medium transition-all ${
-                          formData.interests.includes(interest) ? 'btn-primary text-white shadow-sm' : ''
+                        className={`btn btn-sm ${
+                          formData.interests.includes(interest)
+                            ? 'btn-primary shadow'
+                            : 'btn-outline-primary'
                         }`}
+                        onClick={() => toggleSelection('interests', interest)}
                       >
                         {interest}
                       </button>
                     ))}
                   </div>
-                  
-                  {/* Custom Input */}
-                  <div className="input-group">
-                    <input
-                      type="text"
-                      value={customInput}
-                      onChange={(e) => setCustomInput(e.target.value)}
-                      onKeyPress={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          addCustomItem('interests');
-                        }
-                      }}
-                      placeholder="Add custom interest (press Enter)"
-                      className="form-control form-control-lg rounded-end-0 border-end-0"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => addCustomItem('interests')}
-                      className="btn btn-outline-primary px-4 rounded-start-0"
-                    >
-                      Add
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Step 5: Weeks Duration */}
-            {currentStep === 5 && (
-              <div>
-                <p className="text-center text-muted mb-5 fs-6">Choose the duration that fits your timeline</p>
-                <div className="row g-4">
-                  {weeksOptions.map((option) => (
-                    <div key={option.value} className="col-md-6">
-                      <button
-                        type="button"
-                        onClick={() => handleWeeksChange(option.value)}
-                        className={`btn w-100 py-4 rounded-3 border-2 h-100 transition-all ${
-                          formData.weeks === option.value 
-                            ? 'btn-primary shadow-lg text-white' 
-                            : 'btn-outline-primary hover-shadow'
-                        }`}
-                      >
-                        <div className="d-flex flex-column align-items-center">
-                          <i className="bi bi-calendar3 display-6 mb-2"></i>
-                          <span className="fs-5 fw-bold">{option.label}</span>
-                        </div>
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <div className="text-center mt-4">
-                  <p className="text-muted mb-0">
-                    Selected: <strong className="text-primary">{weeksOptions.find(w => w.value === formData.weeks)?.label}</strong>
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Navigation Buttons */}
-            <div className="d-flex justify-content-between gap-3 mt-5 pt-4">
-              <button
-                type="button"
-                onClick={handleBack}
-                disabled={currentStep === 1}
-                className="btn btn-outline-secondary px-5 py-3 rounded-pill flex-grow-1 transition-all"
-              >
-                <i className="bi bi-arrow-left me-2"></i>
-                Back
-              </button>
-              
-              {currentStep < 5 ? (
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  className="btn btn-primary px-5 py-3 rounded-pill flex-grow-1 shadow transition-all"
-                >
-                  Next <i className="bi bi-arrow-right ms-2"></i>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleGenerate}
-                  disabled={loading}
-                  className="btn btn-success px-5 py-3 rounded-pill flex-grow-1 shadow transition-all"
-                >
-                  {loading ? (
-                    <>
-                      <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                      Generating...
-                    </>
-                  ) : (
-                    <>
-                      Generate Roadmap <i className="bi bi-rocket-takeoff-fill ms-2"></i>
-                    </>
-                  )}
-                </button>
+                </>
               )}
+
+              {/* STEP 5 */}
+              {currentStep === 5 && (
+                <>
+                  <h4 className="mb-4">⏱ Duration</h4>
+                  <div className="row g-3">
+                    {weeksOptions.map(w => (
+                      <div key={w.value} className="col-md-3">
+                        <button
+                          className={`btn w-100 py-3 ${
+                            formData.weeks === w.value
+                              ? 'btn-primary shadow'
+                              : 'btn-outline-primary'
+                          }`}
+                          onClick={() => setFormData({ ...formData, weeks: w.value })}
+                        >
+                          {w.label}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {/* NAVIGATION */}
+              <div className="d-flex justify-content-between mt-5">
+                <button
+                  className="btn btn-outline-secondary px-4"
+                  disabled={currentStep === 1}
+                  onClick={() => setCurrentStep(s => s - 1)}
+                >
+                  Back
+                </button>
+
+                {currentStep < 5 ? (
+                  <button
+                    className="btn btn-primary px-4 shadow"
+                    onClick={() => setCurrentStep(s => s + 1)}
+                  >
+                    Next →
+                  </button>
+                ) : (
+                  <button
+                    className="btn btn-success px-4 shadow"
+                    onClick={handleGenerate}
+                    disabled={loading}
+                  >
+                    {loading ? 'Generating…' : '🚀 Generate Roadmap'}
+                  </button>
+                )}
+              </div>
+
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

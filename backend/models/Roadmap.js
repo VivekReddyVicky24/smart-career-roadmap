@@ -17,5 +17,4 @@ const RoadmapSchema = new mongoose.Schema({
   }]
 }, { timestamps: true });
 
-RoadmapSchema.index({ roadmapId: 1 });
 module.exports = mongoose.model('Roadmap', RoadmapSchema);

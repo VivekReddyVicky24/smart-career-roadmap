@@ -1,40 +1,56 @@
+import { authApi } from './auth';
+
 export const roadmapApi = {
   async generate(userData) {
-    const res = await fetch('/api/roadmaps/generate', {  // ← Proxy /api → backend
+    const token = authApi.getToken();
+
+    const res = await fetch('/api/roadmaps/generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
       body: JSON.stringify(userData)
     });
-    // console.log('Response from generate:', res);
+
+    const data = await res.json();
+
     if (!res.ok) {
-      const error = await res.text();
-      throw new Error(`Generation failed: ${error}`);
+      throw new Error(`Generation failed: ${data.error}`);
     }
-    return res.json();
+
+    return data;
   },
 
   async get(id) {
-    console.log("Gbggg")
     const res = await fetch(`/api/roadmaps/${id}`);
+    const data = await res.json();
+
     if (!res.ok) {
-      const error = await res.text();
-      throw new Error(`Roadmap not found: ${error}`);
+      throw new Error(`Roadmap not found`);
     }
-    return res.json();
+
+    return data;
   },
 
-  async update( id,log) {
-    console.log("Gngg-11",log)
-    console.log("data sent--",JSON.stringify(log))
+  async update(id, log) {
+    const token = authApi.getToken();
+
     const res = await fetch(`/api/roadmaps/${id}/update`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
       body: JSON.stringify(log)
     });
+
+    const data = await res.json();
+
     if (!res.ok) {
-      const error = await res.text();
-      throw new Error(`Update failed: ${error}`);
+      throw new Error(`Update failed`);
     }
-    return res.json();
+
+    return data;
   }
 };
